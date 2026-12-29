@@ -19,8 +19,8 @@
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
-      background: #1a1238;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #1a243d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #fff;
     }
     canvas {
@@ -30,7 +30,6 @@
       touch-action: manipulation;
     }
 
-    /* HUD */
     .hud {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -49,7 +48,7 @@
       pointer-events: auto;
     }
     .pill {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1.5px solid rgba(255, 255, 255, 0.25);
@@ -78,25 +77,24 @@
       font-size: 58px;
       font-weight: 900;
       line-height: 1;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     }
     .floor-sub {
       font-size: 14px;
       font-weight: 800;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
-    .combo-tag {
-      margin-top: 5px;
-      font-size: 16px;
+    .status-tag {
+      margin-top: 6px;
+      font-size: 15px;
       font-weight: 900;
       color: #ffd23f;
-      text-shadow: 0 2px 12px rgba(255, 136, 0, 0.9);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
       min-height: 22px;
     }
 
-    /* Overlay cards */
     .overlay {
       position: fixed;
       inset: 0;
@@ -104,7 +102,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(14, 10, 34, 0.56);
+      background: rgba(10, 16, 32, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 20;
@@ -113,22 +111,21 @@
     .card {
       width: 100%;
       max-width: 360px;
-      background: linear-gradient(160deg, #281c58, #1a123d);
+      background: linear-gradient(160deg, #1e2948, #121a30);
       border: 2px solid rgba(255, 255, 255, 0.18);
       border-radius: 28px;
       padding: 24px 20px 20px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
     }
-    .card.rtl { direction: rtl; }
     .badge-icon {
       width: 70px;
       height: 70px;
       margin: 0 auto 10px;
       border-radius: 22px;
-      background: linear-gradient(135deg, #ffd23f, #ff8cc0, #4cc9f0);
+      background: linear-gradient(135deg, #ffd23f, #ff8c42, #38bdf8);
       border: 3px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 26px rgba(255, 210, 63, 0.5);
+      box-shadow: 0 0 26px rgba(255, 210, 63, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,7 +135,7 @@
       margin: 0 0 8px;
       font-size: 32px;
       font-weight: 900;
-      background: linear-gradient(90deg, #ffd23f, #ff8cc0, #7ae5ff);
+      background: linear-gradient(90deg, #ffd23f, #ffae42, #7dd3fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -167,7 +164,7 @@
     }
     .stat {
       flex: 1;
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 16px;
       padding: 10px 8px;
     }
@@ -196,7 +193,7 @@
     .btn:active { transform: translateY(3px) scale(0.98); }
     .btn-primary {
       background: #ffd23f;
-      color: #2b1847;
+      color: #1c1936;
       box-shadow: 0 5px 0 #d99b00;
     }
     .btn-channel {
@@ -236,54 +233,51 @@
       <div class="pill" id="bestPill">🏆 0</div>
     </div>
     <div class="hud-group">
-      <button class="pill" id="langBtn" type="button">العربية</button>
       <button class="pill" id="soundBtn" type="button">🔊</button>
     </div>
   </div>
 
   <div class="score-box" id="scoreBox" style="display:none;">
     <div class="score-val" id="scoreVal">0</div>
-    <div class="floor-sub" id="floorSub">Floors</div>
-    <div class="combo-tag" id="comboTag"></div>
+    <div class="floor-sub">FLOORS</div>
+    <div class="status-tag" id="statusTag"></div>
   </div>
 
-  <!-- START OVERLAY -->
+  <!-- START OVERLAY (English) -->
   <div class="overlay" id="startOverlay">
-    <div class="card" id="startCard">
+    <div class="card">
       <div class="badge-icon">🏗️</div>
-      <h1 id="titleTxt">Bloop Tower</h1>
-      <p class="desc" id="startDesc">
-        Tap at the right moment to stack floors and build the tallest skyscraper to outer space! 3 Perfect drops widen your tower!
+      <h1>Bloop Tower</h1>
+      <p class="desc">
+        Tap anywhere to drop realistic skyscraper floors under the sun! Watch out for flocks of 5 birds every 10 floors — crushing them slows your crane — and survive the Floor 50 rain &amp; mud storm!
       </p>
       <button class="btn btn-primary" id="playBtn" type="button">▶ Start Building</button>
       <button class="btn btn-share" id="startShareBtn" type="button">🚀 Challenge Friends</button>
     </div>
   </div>
 
-  <!-- GAME OVER + CHANNEL SUBSCRIBE GATE OVERLAY -->
+  <!-- GAME OVER + DYNAMIC CHANNEL SUBSCRIBE GATE -->
   <div class="overlay hidden" id="gameOverOverlay">
-    <div class="card" id="overCard">
-      <h1 id="overTitle">Tower Complete!</h1>
+    <div class="card">
+      <h1>Tower Complete!</h1>
       <div class="rank-badge" id="rankBadge">🏠 Cozy Home</div>
       <div class="stats-row">
         <div class="stat">
-          <div class="stat-label" id="scoreLbl">Floors</div>
+          <div class="stat-label">Floors</div>
           <div class="stat-num" id="finalScore">0</div>
         </div>
         <div class="stat">
-          <div class="stat-label" id="bestLbl">Best</div>
+          <div class="stat-label">Best</div>
           <div class="stat-num" id="finalBest">0</div>
         </div>
       </div>
 
-      <!-- Subscribe to Channel Gate (required on Game Over) -->
       <div id="channelGateBox">
-        <div class="gate-note" id="gateNote">📢 Subscribe to our Telegram channel to continue!</div>
+        <div class="gate-note">📢 Subscribe to our Telegram channel to continue!</div>
         <button class="btn btn-channel" id="subscribeBtn" type="button">📢 Subscribe to Channel</button>
         <button class="btn btn-verify hidden" id="verifySubBtn" type="button">✓ I Subscribed — Continue!</button>
       </div>
 
-      <!-- Unlocked Replay + Optional Rewarded Ad Revive -->
       <div id="unlockedBox" class="hidden">
         <button class="btn btn-ad hidden" id="adReviveBtn" type="button">🎬 Watch Ad: Keep Building 🏗️</button>
         <button class="btn btn-primary" id="retryBtn" type="button">🔄 Build Again</button>
@@ -293,13 +287,11 @@
     </div>
   </div>
 
-  <!-- Non-blocking Telegram & Adsgram SDKs -->
   <script src="https://telegram.org/js/telegram-web-app.js" async onload="initTG()"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
   <script>
     // =========================================================================
-    // CONFIG — Loaded live from config.json (edit directly on GitHub anytime!)
-    // Also supports Telegram startapp links: ?startapp=ch_ChannelUsername
+    // LIVE CONFIG (loaded from config.json — edit directly on GitHub anytime!)
     // =========================================================================
     const CONFIG = {
       CHANNEL_URL: "https://t.me/sf_alkarar",
@@ -311,18 +303,15 @@
     function subStorageKey() {
       return "bloop_tower_sub_" + CONFIG.CHANNEL_URL.toLowerCase();
     }
-
     function isChannelSubscribed() {
       return localStorage.getItem(subStorageKey()) === "1";
     }
-
     function markChannelSubscribed() {
       localStorage.setItem(subStorageKey(), "1");
     }
 
     async function loadRemoteConfig() {
       try {
-        // 1. Check optional Telegram start_param (e.g. startapp=ch_NewChannel)
         const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || "";
         const urlParams = new URLSearchParams(window.location.search);
         const queryCh = urlParams.get("channel") || (startParam.startsWith("ch_") ? startParam.slice(3) : "");
@@ -330,7 +319,6 @@
           CONFIG.CHANNEL_URL = "https://t.me/" + queryCh;
           return;
         }
-        // 2. Fetch live config.json with cache-buster so edits apply immediately
         const res = await fetch("config.json?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
@@ -348,7 +336,7 @@
     loadRemoteConfig();
 
     // =========================================================================
-    // TELEGRAM MINI APP INITIALIZATION (locks vertical swipe!)
+    // TELEGRAM MINI APP SDK (no vertical swipe collapse + native haptics)
     // =========================================================================
     function initTG() {
       try {
@@ -357,8 +345,7 @@
           tg.ready();
           tg.expand();
           if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
-          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#1a1238");
-          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#1a1238");
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#3b82c4");
         }
       } catch (_) {}
     }
@@ -385,104 +372,31 @@
     }
 
     // =========================================================================
-    // BILINGUAL TEXTS (EN + AR)
+    // RANKS & PERSISTENCE (English UI)
     // =========================================================================
-    const I18N = {
-      en: {
-        langBtn: "العربية",
-        title: "Bloop Tower",
-        startDesc: "Easy & addictive! Tap anywhere to stack glowing skyscraper floors to outer space. 3 Perfect taps make your tower wider!",
-        play: "▶ Start Building",
-        challengeFriends: "🚀 Challenge Friends",
-        overTitle: "Tower Complete!",
-        floors: "Floors",
-        bestLbl: "Best",
-        gateNote: "📢 Subscribe to our Telegram channel to continue!",
-        subscribeBtn: "📢 Subscribe to Channel",
-        verifyBtn: "✓ I Subscribed — Continue!",
-        adRevive: "🎬 Watch Ad: Keep Building 🏗️",
-        retry: "🔄 Build Again",
-        shareTower: "🚀 Share Tower in Telegram",
-        perfect: (c) => c >= 3 ? `✨ PERFECT x${c}! +WIDER!` : `✨ PERFECT x${c}!`,
-        ranks: [
-          [0,  "🏠 Cozy Home"],
-          [10, "🏢 City Tower"],
-          [20, "🏙️ Skyscraper"],
-          [35, "☁️ Above the Clouds"],
-          [55, "🚀 Space Tower"],
-          [80, "👑 Legend Architect"]
-        ],
-        shareText: (s) => `I built a ${s}-floor skyscraper in Bloop Tower 🏗️ Can you build higher?`,
-        inviteText: "Build the tallest skyscraper in Bloop Tower 🏗️ Play right inside Telegram!"
-      },
-      ar: {
-        langBtn: "English",
-        title: "برج بلوب 🏗️",
-        startDesc: "سهلة ومحفّزة! انقر في أي مكان لتثبيت طوابق العمارة والوصول إلى الفضاء. 3 تطابقات مثالية متتالية توسّع الطابق!",
-        play: "▶ ابدأ البناء",
-        challengeFriends: "🚀 تحدَّ أصدقاءك",
-        overTitle: "اكتمل البرج!",
-        floors: "طابق",
-        bestLbl: "أعلى برج",
-        gateNote: "📢 اشترك في قناتنا على تيليكرام للاستمرار في البناء!",
-        subscribeBtn: "📢 الاشتراك في القناة",
-        verifyBtn: "✓ اشتركت — متابعة البناء!",
-        adRevive: "🎬 شاهد إعلاناً وأكمل البرج 🏗️",
-        retry: "🔄 ابنِ عمارة جديدة",
-        shareTower: "🚀 شارك ارتفاع برجك في تيليكرام",
-        perfect: (c) => c >= 3 ? `✨ مثالي x${c}! +توسيع الطابق!` : `✨ مثالي x${c}!`,
-        ranks: [
-          [0,  "🏠 بيت لطيف"],
-          [10, "🏢 برج سكني"],
-          [20, "🏙️ ناطحة سحاب"],
-          [35, "☁️ فوق السحاب"],
-          [55, "🚀 برج فضائي"],
-          [80, "👑 أسطورة البناء"]
-        ],
-        shareText: (s) => `بنيت عمارة من ${s} طابقاً في برج بلوب 🏗️ هل تقدر تبني أعلى مني؟`,
-        inviteText: "ابنِ أعلى ناطحة سحاب في برج بلوب 🏗️ العب مباشرة داخل تيليكرام!"
-      }
-    };
-
-    let lang = localStorage.getItem("bloop_tower_lang") || "ar";
     let soundOn = localStorage.getItem("bloop_tower_sound") !== "0";
     let bestScore = parseInt(localStorage.getItem("bloop_tower_best") || "0", 10) || 0;
 
-    function getRank(floors) {
-      const list = I18N[lang].ranks;
-      let label = list[0][1];
-      for (const [minF, text] of list) {
-        if (floors >= minF) label = text;
-      }
-      return label;
-    }
+    const RANKS = [
+      [0,  "🏠 Cozy Home"],
+      [10, "🏢 City Apartment"],
+      [20, "🏙️ Glass Skyscraper"],
+      [35, "☁️ Above the Clouds"],
+      [50, "⛈️ Storm Builder"],
+      [60, "☀️ Sky Conqueror"],
+      [80, "🚀 Space Architect"]
+    ];
 
-    function applyLang() {
-      const t = I18N[lang];
-      const isAr = lang === "ar";
-      document.getElementById("startCard").classList.toggle("rtl", isAr);
-      document.getElementById("overCard").classList.toggle("rtl", isAr);
-      document.getElementById("langBtn").textContent = t.langBtn;
-      document.getElementById("titleTxt").textContent = t.title;
-      document.getElementById("startDesc").textContent = t.startDesc;
-      document.getElementById("playBtn").textContent = t.play;
-      document.getElementById("startShareBtn").textContent = t.challengeFriends;
-      document.getElementById("overTitle").textContent = t.overTitle;
-      document.getElementById("floorSub").textContent = t.floors;
-      document.getElementById("scoreLbl").textContent = t.floors;
-      document.getElementById("bestLbl").textContent = t.bestLbl;
-      document.getElementById("gateNote").textContent = t.gateNote;
-      document.getElementById("subscribeBtn").textContent = t.subscribeBtn;
-      document.getElementById("verifySubBtn").textContent = t.verifyBtn;
-      document.getElementById("adReviveBtn").textContent = t.adRevive;
-      document.getElementById("retryBtn").textContent = t.retry;
-      document.getElementById("overShareBtn").textContent = t.shareTower;
-      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
-      document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
+    function getRank(n) {
+      let r = RANKS[0][1];
+      for (const [min, label] of RANKS) {
+        if (n >= min) r = label;
+      }
+      return r;
     }
 
     // =========================================================================
-    // ZERO-LATENCY PENTATONIC WEB AUDIO API
+    // REALISTIC WEB AUDIO API SOUND ENGINE (0 KB assets, instant response!)
     // =========================================================================
     let audioCtx = null;
     const PENTATONIC = [0, 2, 4, 7, 9];
@@ -497,26 +411,112 @@
       }
     }
 
-    function playPlaceSound(isPerfect, streak) {
+    // Concrete drop thud + musical chime on perfect
+    function playDropSound(isPerfect, streak) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Soft heavy concrete thud
+      const thud = audioCtx.createOscillator();
+      const thudGain = audioCtx.createGain();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(135, now);
+      thud.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+      thudGain.gain.setValueAtTime(0.24, now);
+      thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      thud.connect(thudGain);
+      thudGain.connect(audioCtx.destination);
+      thud.start(now);
+      thud.stop(now + 0.14);
+
+      // Rising chime on Perfect alignment
+      if (isPerfect) {
+        const semi = PENTATONIC[streak % 5];
+        const oct = Math.floor((streak % 15) / 5);
+        const freq = 440 * Math.pow(2, (oct * 12 + semi) / 12);
+        const chime = audioCtx.createOscillator();
+        const cGain = audioCtx.createGain();
+        chime.type = "triangle";
+        chime.frequency.setValueAtTime(freq, now + 0.02);
+        chime.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.18);
+        cGain.gain.setValueAtTime(0.18, now + 0.02);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        chime.connect(cGain);
+        cGain.connect(audioCtx.destination);
+        chime.start(now + 0.02);
+        chime.stop(now + 0.25);
+      }
+    }
+
+    // Soft chirp when flock of 5 birds appears
+    function playBirdChirp() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < 2; i++) {
+        const t = now + i * 0.11;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1650 + i * 240, t);
+        osc.frequency.exponentialRampToValueAtTime(2400, t + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(1400, t + 0.09);
+        g.gain.setValueAtTime(0.09, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.11);
+      }
+    }
+
+    // Squawk + slow-down sound when a bird is crushed
+    function playBirdCrushSound() {
       if (!soundOn) return;
       ensureAudio();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const idx = isPerfect ? streak : 0;
-      const semi = PENTATONIC[idx % 5];
-      const oct = Math.floor((idx % 15) / 5);
-      const freq = (isPerfect ? 392 : 260) * Math.pow(2, (oct * 12 + semi) / 12);
-      osc.type = isPerfect ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * (isPerfect ? 1.18 : 0.88), now + 0.14);
-      gain.gain.setValueAtTime(isPerfect ? 0.22 : 0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const g = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.26);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.21);
+      osc.stop(now + 0.29);
+    }
+
+    // Mud splash noise burst during the Floor 50–59 storm!
+    function playMudSplatSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.14);
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.32));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(620, now);
+      filter.frequency.exponentialRampToValueAtTime(220, now + 0.13);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      noise.connect(filter);
+      filter.connect(g);
+      g.connect(audioCtx.destination);
+      noise.start(now);
     }
 
     function playMissSound() {
@@ -525,20 +525,20 @@
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const g = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.exponentialRampToValueAtTime(55, now + 0.26);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.29);
+      osc.stop(now + 0.31);
     }
 
     // =========================================================================
-    // BLOOP TOWER GAME ENGINE (60-120 FPS Pure Canvas2D)
+    // REALISTIC SKYSCRAPER GAME ENGINE
     // =========================================================================
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -555,84 +555,195 @@
     window.addEventListener("resize", resize);
     resize();
 
-    const FLOOR_H = 38;
-    const BASE_W_RATIO = 0.56;
-    const PERFECT_TOLERANCE = 11; // Forgiving magnet snap so it feels fun & motivating!
+    const FLOOR_H = 40;
+    const BASE_W_RATIO = 0.58;
+    const PERFECT_TOLERANCE = 11;
+
+    // Realistic architectural facade palettes (glass blue, warm limestone, terracotta, steel slate, sandstone)
+    const FACADES = [
+      { wall1: "#d8dee9", wall2: "#9aa5b8", ledge: "#eceff4", winDark: "#243b55", winLit: "#ffe8a3" },
+      { wall1: "#e6ccb2", wall2: "#b08968", ledge: "#f5ebe0", winDark: "#2c3e50", winLit: "#ffdf8e" },
+      { wall1: "#cbd5e1", wall2: "#7c8fa6", ledge: "#e2e8f0", winDark: "#1e3a5f", winLit: "#fef08a" },
+      { wall1: "#d4a373", wall2: "#9c6644", ledge: "#faedcd", winDark: "#283618", winLit: "#ffe599" },
+      { wall1: "#b8c4d4", wall2: "#6b7c93", ledge: "#dde5ef", winDark: "#172554", winLit: "#fde68a" }
+    ];
 
     let state = "menu"; // "menu" | "playing" | "gameover"
-    let floors = [];    // { x, y, w, h, hue }  (world y grows UPWARD from 0)
-    let active = null;  // moving floor: { x, y, w, h, hue, vx }
-    let debris = [];    // falling sliced pieces
-    let particles = [];
+    let floors = [];
+    let active = null;
+    let debris = [];
+    let dustPuffs = [];
+    let feathers = [];
+    let birds = [];
+    let rainDrops = [];
+    let mudSplats = [];
     let shockwaves = [];
     let floaters = [];
 
     let floorCount = 0;
     let perfectStreak = 0;
+    let slowMoLeft = 0; // Activated when crushing a bird!
+    let stormAlpha = 0; // 0 = sunny, 1 = Floor 50–59 storm!
+    let mudSpawnTimer = 0;
     let cameraY = 0;
     let targetCameraY = 0;
     let usedAdRevive = false;
-    let baseHue = 195;
+    let facadeIndex = 0;
 
-    const bgClouds = Array.from({ length: 12 }, (_, i) => ({
-      x: Math.random(),
-      y: 260 + i * 240,
-      w: 70 + Math.random() * 90,
-      spd: 6 + Math.random() * 10
+    // Distant realistic city skyline silhouettes
+    const skyline = Array.from({ length: 14 }, (_, i) => ({
+      x: i / 13,
+      w: 0.06 + Math.random() * 0.06,
+      h: 70 + Math.random() * 145
     }));
+
+    const bgClouds = Array.from({ length: 11 }, (_, i) => ({
+      x: Math.random(),
+      y: 260 + i * 250,
+      w: 85 + Math.random() * 95,
+      spd: 5 + Math.random() * 9
+    }));
+
     const bgStars = Array.from({ length: 55 }, () => ({
       x: Math.random(),
-      y: 650 + Math.random() * 3500,
-      r: 1 + Math.random() * 2.2
+      y: 1200 + Math.random() * 3200,
+      r: 1 + Math.random() * 2.1
     }));
 
     function baseWidth() {
-      return Math.min(230, cw * BASE_W_RATIO);
+      return Math.min(236, cw * BASE_W_RATIO);
     }
 
     function worldToScreenY(wy) {
       return ch * 0.78 - (wy - cameraY);
     }
 
-    function floorSpeed(n) {
-      // Easy & welcoming start, smooth exciting rise
-      return Math.min(460, 155 + n * 7.5);
+    function isStormZone() {
+      // Storm + mud happens at floors 50..59 (lasts 10 floors, clears at floor 60!)
+      return floorCount >= 50 && floorCount < 60;
+    }
+
+    function baseFloorSpeed(n) {
+      return Math.min(440, 150 + n * 6.5);
     }
 
     function spawnNextActive() {
       const top = floors[floors.length - 1];
       const n = floors.length;
-      const spd = floorSpeed(n);
+      const spd = baseFloorSpeed(n);
       const fromLeft = n % 2 === 1;
-      const travelMargin = Math.min(130, cw * 0.32);
-      const startX = fromLeft ? -travelMargin : cw - top.w + travelMargin;
+      const margin = Math.min(120, cw * 0.30);
+      const startX = fromLeft ? -margin : cw - top.w + margin;
       active = {
         x: startX,
         y: top.y + FLOOR_H,
         w: top.w,
         h: FLOOR_H,
-        hue: (baseHue + n * 14) % 360,
+        palette: FACADES[(facadeIndex + Math.floor(n / 5)) % FACADES.length],
+        winSeed: (n * 73 + 19) % 100,
         vx: fromLeft ? spd : -spd
       };
       targetCameraY = Math.max(0, (n - 4) * FLOOR_H);
     }
 
+    // Spawn 5 flying birds between floors every 10 floors (NEVER during Floor 50–59 storm!)
+    function spawnBirdFlock(worldY) {
+      const fromLeft = Math.random() < 0.5;
+      playBirdChirp();
+      for (let i = 0; i < 5; i++) {
+        birds.push({
+          x: fromLeft ? -25 - i * 44 : cw + 25 + i * 44,
+          y: worldY + (i % 2 === 0 ? 12 : 24) + (Math.random() - 0.5) * 10,
+          vx: (fromLeft ? 1 : -1) * (88 + Math.random() * 34),
+          phase: Math.random() * Math.PI * 2,
+          alive: true
+        });
+      }
+      floaters.push({
+        text: "🐦 Watch the birds!",
+        x: cw / 2,
+        y: worldToScreenY(worldY) - 60,
+        color: "#ffffff",
+        life: 0,
+        maxLife: 1.15
+      });
+    }
+
+    // Light realistic dust puffs right underneath the dropped floor!
+    function spawnDustUnderFloor(leftX, rightX, screenBottomY) {
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const side = i < count / 2 ? -1 : 1;
+        const frac = Math.random();
+        const px = leftX + (rightX - leftX) * frac;
+        dustPuffs.push({
+          x: px,
+          y: screenBottomY - 2,
+          vx: side * (22 + Math.random() * 58) + (Math.random() - 0.5) * 20,
+          vy: -(8 + Math.random() * 24),
+          r: 6 + Math.random() * 9,
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function spawnFeathers(cx, cy) {
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 55 + Math.random() * 140;
+        feathers.push({
+          x: cx, y: cy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 50,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 8,
+          life: 0,
+          maxLife: 0.75 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function spawnMudSplat() {
+      const x = 45 + Math.random() * (cw - 90);
+      const y = 90 + Math.random() * (ch - 220);
+      const r = 24 + Math.random() * 28;
+      // Organic mud blobs + droplets around main splat
+      const blobs = Array.from({ length: 7 }, () => {
+        const a = Math.random() * Math.PI * 2;
+        const d = r * (0.45 + Math.random() * 0.7);
+        return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, r: 6 + Math.random() * 12 };
+      });
+      mudSplats.push({ x, y, r, blobs, drip: 0, alpha: 0.92, maxDrip: 26 + Math.random() * 44 });
+      if (mudSplats.length > 7) mudSplats.shift();
+      playMudSplatSound();
+    }
+
     function resetTower() {
-      baseHue = Math.floor(Math.random() * 360);
+      facadeIndex = Math.floor(Math.random() * FACADES.length);
       const bw = baseWidth();
       floors = [{
         x: (cw - bw) / 2,
         y: 0,
         w: bw,
         h: FLOOR_H,
-        hue: baseHue
+        palette: FACADES[facadeIndex],
+        winSeed: 7,
+        isLobby: true
       }];
       debris = [];
-      particles = [];
+      dustPuffs = [];
+      feathers = [];
+      birds = [];
+      rainDrops = [];
+      mudSplats = [];
       shockwaves = [];
       floaters = [];
       floorCount = 0;
       perfectStreak = 0;
+      slowMoLeft = 0;
+      stormAlpha = 0;
+      mudSpawnTimer = 0.6;
       cameraY = 0;
       targetCameraY = 0;
       usedAdRevive = false;
@@ -641,41 +752,37 @@
     }
 
     function reviveTower() {
-      // Restore a comfortable wide floor right on top of the current skyscraper!
       const top = floors[floors.length - 1];
-      const restoredW = Math.min(baseWidth(), Math.max(top.w, baseWidth() * 0.75));
+      const restoredW = Math.min(baseWidth(), Math.max(top.w, baseWidth() * 0.78));
       top.x = top.x + (top.w - restoredW) / 2;
       top.w = restoredW;
       perfectStreak = 0;
+      slowMoLeft = 0;
       spawnNextActive();
       state = "playing";
       updateHud();
     }
 
-    function spawnBurst(cx, cy, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 70 + Math.random() * 190;
-        particles.push({
-          x: cx, y: cy,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 70,
-          r: 3 + Math.random() * 4,
-          life: 0,
-          maxLife: 0.42 + Math.random() * 0.2,
-          color
-        });
-      }
-    }
-
     function updateHud() {
       document.getElementById("scoreVal").textContent = floorCount;
       document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
-      const tag = document.getElementById("comboTag");
-      if (perfectStreak >= 1) {
-        tag.textContent = I18N[lang].perfect(perfectStreak);
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+
+      const tag = document.getElementById("statusTag");
+      if (isStormZone()) {
+        tag.textContent = `⛈️ STORM ZONE (${60 - floorCount} floors left!)`;
+        tag.style.color = "#93c5fd";
+      } else if (slowMoLeft > 0) {
+        tag.textContent = `🐢 Slow Build (${Math.ceil(slowMoLeft)}s)`;
+        tag.style.color = "#fca5a5";
+      } else if (perfectStreak >= 1) {
+        tag.textContent = perfectStreak >= 3
+          ? `✨ PERFECT x${perfectStreak}! +WIDER!`
+          : `✨ PERFECT x${perfectStreak}!`;
+        tag.style.color = "#ffd23f";
       } else {
         tag.textContent = floorCount > 0 ? getRank(floorCount) : "";
+        tag.style.color = "#ffd23f";
       }
     }
 
@@ -691,8 +798,9 @@
           y: active.y,
           w: active.w,
           h: active.h,
-          hue: active.hue,
-          vx: active.vx * 0.35,
+          palette: active.palette,
+          winSeed: active.winSeed,
+          vx: active.vx * 0.3,
           vy: -40,
           angle: 0,
           spin: diff > 0 ? 2.4 : -2.4
@@ -702,65 +810,124 @@
         return;
       }
 
-      const sy = worldToScreenY(active.y);
+      // Check if dropping this floor crushes any flying bird!
+      let crushedAny = false;
+      for (const b of birds) {
+        if (!b.alive) continue;
+        const inX = b.x >= active.x - 10 && b.x <= active.x + active.w + 10;
+        const inY = Math.abs(b.y - (active.y + FLOOR_H * 0.4)) < 38;
+        if (inX && inY) {
+          b.alive = false;
+          crushedAny = true;
+          spawnFeathers(b.x, worldToScreenY(b.y));
+        }
+      }
+      if (crushedAny) {
+        slowMoLeft = 6.0; // Crushing a bird slows down building for 6 seconds!
+        playBirdCrushSound();
+        haptic("error");
+        floaters.push({
+          text: "🐦 Bird Crushed! Slow Build!",
+          x: cw / 2,
+          y: worldToScreenY(active.y) - 54,
+          color: "#fca5a5",
+          life: 0,
+          maxLife: 1.25
+        });
+      }
 
-      // Generous PERFECT snap!
+      const bottomScreenY = worldToScreenY(active.y);
+      let placedX, placedW;
+
       if (Math.abs(diff) <= PERFECT_TOLERANCE) {
         perfectStreak++;
-        let newW = top.w;
-        let newX = top.x;
-        // Motivating reward: 3 perfects in a row expands the floor wider!
+        placedW = top.w;
+        placedX = top.x;
         if (perfectStreak >= 3) {
           const maxW = baseWidth();
-          if (newW < maxW) {
-            const grow = Math.min(18, maxW - newW);
-            newW += grow;
-            newX -= grow / 2;
+          if (placedW < maxW) {
+            const grow = Math.min(18, maxW - placedW);
+            placedW += grow;
+            placedX -= grow / 2;
           }
         }
-        floors.push({ x: newX, y: active.y, w: newW, h: active.h, hue: active.hue });
+        floors.push({
+          x: placedX, y: active.y, w: placedW, h: active.h,
+          palette: active.palette, winSeed: active.winSeed
+        });
         floorCount++;
-        playPlaceSound(true, perfectStreak);
+        playDropSound(true, perfectStreak);
         haptic("success");
-        shockwaves.push({ x: newX + newW / 2, y: active.y + FLOOR_H / 2, w: newW, h: FLOOR_H, life: 0, maxLife: 0.38 });
-        spawnBurst(newX + newW / 2, sy - FLOOR_H / 2, "#ffd23f", 16);
+        shockwaves.push({
+          x: placedX + placedW / 2, y: active.y + FLOOR_H / 2,
+          w: placedW, h: FLOOR_H, life: 0, maxLife: 0.38
+        });
         floaters.push({
-          text: I18N[lang].perfect(perfectStreak),
-          x: newX + newW / 2,
-          y: sy - FLOOR_H - 12,
+          text: perfectStreak >= 3 ? `✨ PERFECT x${perfectStreak}! +WIDER!` : `✨ PERFECT x${perfectStreak}!`,
+          x: placedX + placedW / 2,
+          y: bottomScreenY - FLOOR_H - 14,
+          color: "#ffd23f",
           life: 0,
           maxLife: 0.85
         });
       } else {
-        // Slice overhang cleanly with gravity physics
         perfectStreak = 0;
-        const overlapX = Math.max(active.x, top.x);
-        const overlapW = active.w - Math.abs(diff);
-        floors.push({ x: overlapX, y: active.y, w: overlapW, h: active.h, hue: active.hue });
+        placedX = Math.max(active.x, top.x);
+        placedW = active.w - Math.abs(diff);
+        floors.push({
+          x: placedX, y: active.y, w: placedW, h: active.h,
+          palette: active.palette, winSeed: active.winSeed
+        });
         floorCount++;
 
-        const cutX = diff > 0 ? overlapX + overlapW : active.x;
+        const cutX = diff > 0 ? placedX + placedW : active.x;
         const cutW = Math.abs(diff);
         debris.push({
-          x: cutX,
-          y: active.y,
-          w: cutW,
-          h: active.h,
-          hue: active.hue,
-          vx: diff > 0 ? 75 : -75,
-          vy: 40,
-          angle: 0,
-          spin: diff > 0 ? 3.2 : -3.2
+          x: cutX, y: active.y, w: cutW, h: active.h,
+          palette: active.palette, winSeed: active.winSeed,
+          vx: diff > 0 ? 75 : -75, vy: 40,
+          angle: 0, spin: diff > 0 ? 3.2 : -3.2
         });
-
-        playPlaceSound(false, 0);
+        playDropSound(false, 0);
         haptic("light");
-        spawnBurst(overlapX + overlapW / 2, sy - FLOOR_H / 2, `hsl(${active.hue}, 85%, 68%)`, 8);
       }
+
+      // Light realistic dust puffs right underneath the dropped floor!
+      spawnDustUnderFloor(placedX, placedX + placedW, bottomScreenY);
 
       if (floorCount > bestScore) {
         bestScore = floorCount;
         localStorage.setItem("bloop_tower_best", String(bestScore));
+      }
+
+      // Milestone triggers:
+      // 1) Floor 50: Storm + Mud begins for 10 floors (50..59), NO birds!
+      if (floorCount === 50) {
+        birds = [];
+        mudSpawnTimer = 0.25;
+        floaters.push({
+          text: "⛈️ STORM & MUD! (10 Floors)",
+          x: cw / 2,
+          y: ch * 0.34,
+          color: "#93c5fd",
+          life: 0,
+          maxLife: 1.8
+        });
+      } else if (floorCount === 60) {
+        // Storm & mud clear after 10 floors!
+        floaters.push({
+          text: "☀️ Storm Cleared!",
+          x: cw / 2,
+          y: ch * 0.34,
+          color: "#ffd23f",
+          life: 0,
+          maxLife: 1.6
+        });
+      }
+
+      // 2) Every 10 floors (10, 20, 30, 40, 60, 70...), spawn 5 birds — SKIPPING floors 50..59!
+      if (floorCount > 0 && floorCount % 10 === 0 && !isStormZone()) {
+        spawnBirdFlock(active.y + FLOOR_H);
       }
 
       updateHud();
@@ -776,7 +943,6 @@
         bestScore = floorCount;
         localStorage.setItem("bloop_tower_best", String(bestScore));
       }
-
       document.getElementById("finalScore").textContent = floorCount;
       document.getElementById("finalBest").textContent = bestScore;
       document.getElementById("rankBadge").textContent = getRank(floorCount);
@@ -793,7 +959,7 @@
       document.getElementById("gameOverOverlay").classList.remove("hidden");
     }
 
-    // Pure tap-only input (zero swiping — Telegram sheet never moves!)
+    // Pure tap-only input (zero swiping!)
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       if (state === "playing") dropFloor();
@@ -807,27 +973,81 @@
     });
 
     // =========================================================================
-    // MAIN LOOP & RENDERING
+    // MAIN LOOP
     // =========================================================================
     let lastTs = performance.now();
     function loop(now) {
       const dt = Math.min(0.04, (now - lastTs) / 1000);
       lastTs = now;
       update(dt);
-      render();
+      render(now);
       requestAnimationFrame(loop);
     }
 
     function update(dt) {
       cameraY += (targetCameraY - cameraY) * Math.min(1, dt * 6.5);
 
+      // Slow-mo timer after crushing a bird
+      if (slowMoLeft > 0) {
+        slowMoLeft = Math.max(0, slowMoLeft - dt);
+        updateHud();
+      }
+
+      // Smooth transition into / out of Floor 50–59 Storm
+      const stormTarget = isStormZone() ? 1 : 0;
+      stormAlpha += (stormTarget - stormAlpha) * Math.min(1, dt * 2.2);
+
+      // Rain & Mud during Floor 50–59
+      if (stormAlpha > 0.08) {
+        while (rainDrops.length < 75) {
+          rainDrops.push({
+            x: Math.random() * (cw + 120),
+            y: Math.random() * ch,
+            len: 14 + Math.random() * 14,
+            spd: 580 + Math.random() * 240
+          });
+        }
+        for (const rd of rainDrops) {
+          rd.x -= 110 * dt;
+          rd.y += rd.spd * dt;
+          if (rd.y > ch + 20) {
+            rd.y = -20;
+            rd.x = Math.random() * (cw + 120);
+          }
+        }
+      } else {
+        rainDrops.length = 0;
+      }
+
+      if (state === "playing" && isStormZone()) {
+        mudSpawnTimer -= dt;
+        if (mudSpawnTimer <= 0) {
+          spawnMudSplat();
+          mudSpawnTimer = 1.25 + Math.random() * 0.9;
+        }
+      }
+
+      // Drip mud slowly during storm, wash away rapidly after floor 60!
+      for (let i = mudSplats.length - 1; i >= 0; i--) {
+        const m = mudSplats[i];
+        if (isStormZone()) {
+          m.drip = Math.min(m.maxDrip, m.drip + 10 * dt);
+        } else {
+          m.alpha -= dt * 0.95;
+          m.drip += 38 * dt;
+          if (m.alpha <= 0) mudSplats.splice(i, 1);
+        }
+      }
+
       for (const c of bgClouds) {
-        c.x += (c.spd / cw) * dt;
+        c.x += ((c.spd * (1 + stormAlpha * 1.5)) / cw) * dt;
         if (c.x > 1.25) c.x = -0.25;
       }
 
+      // Move active crane floor (slowed to 0.48x when bird was crushed!)
       if (state === "playing" && active) {
-        active.x += active.vx * dt;
+        const speedFactor = slowMoLeft > 0 ? 0.48 : 1.0;
+        active.x += active.vx * speedFactor * dt;
         const limitLeft = 10;
         const limitRight = cw - active.w - 10;
         if (active.x <= limitLeft && active.vx < 0) {
@@ -839,6 +1059,16 @@
         }
       }
 
+      // Move flying birds
+      for (let i = birds.length - 1; i >= 0; i--) {
+        const b = birds[i];
+        if (!b.alive) { birds.splice(i, 1); continue; }
+        b.x += b.vx * dt;
+        b.y += Math.sin(performance.now() * 0.008 + b.phase) * 14 * dt;
+        if (b.x < -140 || b.x > cw + 140) birds.splice(i, 1);
+      }
+
+      // Sliced debris
       for (let i = debris.length - 1; i >= 0; i--) {
         const d = debris[i];
         d.vy -= 1250 * dt;
@@ -848,13 +1078,26 @@
         if (worldToScreenY(d.y) > ch + 160) debris.splice(i, 1);
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
+      // Dust puffs underneath floor
+      for (let i = dustPuffs.length - 1; i >= 0; i--) {
+        const p = dustPuffs[i];
         p.life += dt;
-        if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
-        p.vy += 580 * dt;
+        if (p.life >= p.maxLife) { dustPuffs.splice(i, 1); continue; }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        p.vx *= 0.94;
+        p.r += 16 * dt;
+      }
+
+      // Feathers
+      for (let i = feathers.length - 1; i >= 0; i--) {
+        const f = feathers[i];
+        f.life += dt;
+        if (f.life >= f.maxLife) { feathers.splice(i, 1); continue; }
+        f.vy += 260 * dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.angle += f.spin * dt;
       }
 
       for (let i = shockwaves.length - 1; i >= 0; i--) {
@@ -865,71 +1108,178 @@
       for (let i = floaters.length - 1; i >= 0; i--) {
         const f = floaters[i];
         f.life += dt;
-        f.y -= 42 * dt;
+        f.y -= 36 * dt;
         if (f.life >= f.maxLife) floaters.splice(i, 1);
       }
     }
 
-    function drawBuildingBlock(x, topScreenY, w, h, hue, isTopActive) {
-      // Main glossy skyscraper floor
-      const grad = ctx.createLinearGradient(x, topScreenY, x + w, topScreenY + h);
-      grad.addColorStop(0, `hsl(${hue}, 82%, 68%)`);
-      grad.addColorStop(1, `hsl(${(hue + 28) % 360}, 78%, 50%)`);
+    // =========================================================================
+    // REALISTIC ARCHITECTURAL RENDERER
+    // =========================================================================
+    function drawRealisticFloor(x, sy, w, h, palette, winSeed, isLobby) {
+      // Main 3D-shaded architectural wall (lit left side -> shaded right depth)
+      const grad = ctx.createLinearGradient(x, sy, x + w, sy);
+      grad.addColorStop(0, palette.wall1);
+      grad.addColorStop(0.75, palette.wall2);
+      grad.addColorStop(1, "#475569");
       ctx.fillStyle = grad;
+      ctx.fillRect(x, sy, w, h);
 
-      const rad = 8;
-      ctx.beginPath();
-      ctx.roundRect(x, topScreenY, w, h, rad);
-      ctx.fill();
+      // Top concrete cornice & bottom shadow lip
+      ctx.fillStyle = palette.ledge;
+      ctx.fillRect(x, sy, w, 4);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.32)";
+      ctx.fillRect(x, sy + h - 4, w, 4);
 
-      // Top glossy rim highlight
-      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-      ctx.fillRect(x + 6, topScreenY + 2, Math.max(0, w - 12), 5);
+      // Lobby entrance door on ground floor
+      if (isLobby && w >= 70) {
+        const dw = 28, dh = 26;
+        const dx = x + (w - dw) / 2;
+        const dy = sy + h - dh;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(dx, dy, dw, dh);
+        ctx.fillStyle = "#ffd23f";
+        ctx.fillRect(dx - 4, dy - 4, dw + 8, 5);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(dx, dy, dw, dh);
+        return;
+      }
 
-      // Cute glowing skyscraper windows!
+      // Realistic glass windows with diagonal sky reflections & warm lit rooms
       if (w >= 26) {
-        const winW = 10, winH = 14, gap = 10;
-        const count = Math.max(1, Math.floor((w - 16) / (winW + gap)));
+        const winW = 12, winH = 18, gap = 9;
+        const count = Math.max(1, Math.floor((w - 14) / (winW + gap)));
         const totalW = count * winW + (count - 1) * gap;
         const startX = x + (w - totalW) / 2;
-        const winY = topScreenY + (h - winH) / 2 + 2;
-        ctx.fillStyle = isTopActive ? "rgba(255, 255, 255, 0.92)" : "rgba(255, 245, 195, 0.88)";
+        const winY = sy + (h - winH) / 2;
+
         for (let i = 0; i < count; i++) {
+          const wx = startX + i * (winW + gap);
+          const lit = ((winSeed + i * 17) % 5) < 2;
+          ctx.fillStyle = lit ? palette.winLit : palette.winDark;
+          ctx.fillRect(wx, winY, winW, winH);
+
+          // Glass reflection sheen
+          ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
           ctx.beginPath();
-          ctx.roundRect(startX + i * (winW + gap), winY, winW, winH, 3);
+          ctx.moveTo(wx, winY);
+          ctx.lineTo(wx + winW * 0.7, winY);
+          ctx.lineTo(wx, winY + winH * 0.7);
+          ctx.closePath();
           ctx.fill();
+
+          // Window mullion frame
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.5)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(wx, winY, winW, winH);
         }
       }
 
-      // Crisp outline
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(x, topScreenY, w, h, rad);
-      ctx.stroke();
+      // Subtle architectural outer edge
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x, sy, w, h);
     }
 
-    function render() {
-      // Dynamic sky transitions as skyscraper climbs higher!
-      // Pastel Sunset -> Twilight Purple -> Deep Space
-      const progress = Math.min(1, cameraY / 1600);
-      const topR = Math.round(70 * (1 - progress) + 12 * progress);
-      const topG = Math.round(135 * (1 - progress) + 10 * progress);
-      const topB = Math.round(230 * (1 - progress) + 46 * progress);
+    function drawBird(b, now) {
+      const sy = worldToScreenY(b.y);
+      const dir = b.vx >= 0 ? 1 : -1;
+      const flap = Math.sin(now * 0.02 + b.phase) * 9;
 
-      const botR = Math.round(255 * (1 - progress) + 34 * progress);
-      const botG = Math.round(190 * (1 - progress) + 24 * progress);
-      const botB = Math.round(220 * (1 - progress) + 88 * progress);
+      ctx.save();
+      ctx.translate(b.x, sy);
+      ctx.scale(dir, 1);
+
+      // Bird body
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tail feathers
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(-18, -4);
+      ctx.lineTo(-16, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Animated flapping wings
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-2, -1);
+      ctx.quadraticCurveTo(2, -14 + flap, 9, -8 + flap);
+      ctx.stroke();
+
+      // Eye + orange beak
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(6, -1.5, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(11, -1);
+      ctx.lineTo(16, 1);
+      ctx.lineTo(11, 2.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function render(now) {
+      const alt = Math.min(1, cameraY / 2200);
+
+      // Blend bright sunny day -> high-altitude twilight -> dark storm during Floors 50–59!
+      const dayTop = [46, 125, 209];
+      const dayBot = [188, 226, 252];
+      const highTop = [14, 24, 58];
+      const highBot = [84, 108, 168];
+      const stormTop = [22, 31, 46];
+      const stormBot = [64, 78, 96];
+
+      const mix = (a, b, t) => Math.round(a + (b - a) * t);
+      const tR = mix(mix(dayTop[0], highTop[0], alt), stormTop[0], stormAlpha);
+      const tG = mix(mix(dayTop[1], highTop[1], alt), stormTop[1], stormAlpha);
+      const tB = mix(mix(dayTop[2], highTop[2], alt), stormTop[2], stormAlpha);
+      const bR = mix(mix(dayBot[0], highBot[0], alt), stormBot[0], stormAlpha);
+      const bG = mix(mix(dayBot[1], highBot[1], alt), stormBot[1], stormAlpha);
+      const bB = mix(mix(dayBot[2], highBot[2], alt), stormBot[2], stormAlpha);
 
       const sky = ctx.createLinearGradient(0, 0, 0, ch);
-      sky.addColorStop(0, `rgb(${topR}, ${topG}, ${topB})`);
-      sky.addColorStop(1, `rgb(${botR}, ${botG}, ${botB})`);
+      sky.addColorStop(0, `rgb(${tR}, ${tG}, ${tB})`);
+      sky.addColorStop(1, `rgb(${bR}, ${bG}, ${bB})`);
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Stars appear as you climb above the clouds!
-      if (progress > 0.15) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${(progress - 0.15) * 0.95})`;
+      // Realistic Sun in the background (dims smoothly during the Floor 50–59 storm!)
+      const sunAlpha = Math.max(0.08, (1 - stormAlpha * 0.92) * (1 - alt * 0.35));
+      const sunX = cw * 0.80;
+      const sunY = ch * 0.17 + cameraY * 0.03;
+      if (sunY < ch + 120) {
+        const corona = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 130);
+        corona.addColorStop(0, `rgba(255, 250, 210, ${0.95 * sunAlpha})`);
+        corona.addColorStop(0.28, `rgba(255, 224, 122, ${0.55 * sunAlpha})`);
+        corona.addColorStop(0.65, `rgba(255, 195, 90, ${0.18 * sunAlpha})`);
+        corona.addColorStop(1, "rgba(255, 195, 90, 0)");
+        ctx.fillStyle = corona;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 130, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 253, 232, ${sunAlpha})`;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // High-altitude stars
+      if (alt > 0.35 && stormAlpha < 0.4) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(alt - 0.35) * (1 - stormAlpha)})`;
         for (const s of bgStars) {
           const sy = worldToScreenY(s.y);
           if (sy < -10 || sy > ch + 10) continue;
@@ -939,23 +1289,32 @@
         }
       }
 
-      // Soft floating clouds
-      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      // Realistic layered clouds (darken into storm clouds during Floor 50–59)
+      const cloudC = Math.round(255 - stormAlpha * 165);
+      ctx.fillStyle = `rgba(${cloudC}, ${cloudC}, ${Math.min(255, cloudC + 15)}, ${0.32 + stormAlpha * 0.25})`;
       for (const c of bgClouds) {
         const sy = worldToScreenY(c.y);
-        if (sy < -60 || sy > ch + 60) continue;
+        if (sy < -70 || sy > ch + 70) continue;
+        const cx = c.x * cw;
         ctx.beginPath();
-        ctx.roundRect(c.x * cw - c.w / 2, sy, c.w, 24, 12);
+        ctx.arc(cx - c.w * 0.22, sy + 6, 18, 0, Math.PI * 2);
+        ctx.arc(cx, sy, 24, 0, Math.PI * 2);
+        ctx.arc(cx + c.w * 0.24, sy + 6, 18, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Ground foundation pedestal
+      // Distant city skyline silhouette at ground level
       const groundScreenY = worldToScreenY(0);
-      if (groundScreenY < ch + 40) {
-        ctx.fillStyle = "#261a52";
+      if (groundScreenY < ch + 220) {
+        ctx.fillStyle = `rgba(30, 46, 78, ${0.42 + stormAlpha * 0.25})`;
+        for (const b of skyline) {
+          ctx.fillRect(b.x * cw, groundScreenY - b.h, b.w * cw, b.h + 40);
+        }
+        // Concrete sidewalk & road
+        ctx.fillStyle = "#334155";
         ctx.fillRect(0, groundScreenY, cw, ch - groundScreenY + 40);
-        ctx.fillStyle = "#ffd23f";
-        ctx.fillRect(0, groundScreenY, cw, 4);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(0, groundScreenY, cw, 6);
       }
 
       // Stacked skyscraper floors
@@ -963,86 +1322,136 @@
         const f = floors[i];
         const sy = worldToScreenY(f.y + f.h);
         if (sy > ch + 60 || sy + f.h < -60) continue;
-        drawBuildingBlock(f.x, sy, f.w, f.h, f.hue, false);
+        drawRealisticFloor(f.x, sy, f.w, f.h, f.palette, f.winSeed, !!f.isLobby);
       }
 
-      // Active gliding floor (with subtle crane cable above it!)
+      // Crane steel cable + active swinging floor
       if (active) {
         const sy = worldToScreenY(active.y + active.h);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-        ctx.lineWidth = 2;
+        const midX = active.x + active.w / 2;
+        ctx.strokeStyle = "rgba(30, 41, 59, 0.72)";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(active.x + active.w / 2, 0);
-        ctx.lineTo(active.x + active.w / 2, sy);
+        ctx.moveTo(midX, 0);
+        ctx.lineTo(midX, sy - 6);
         ctx.stroke();
-        drawBuildingBlock(active.x, sy, active.w, active.h, active.hue, true);
+
+        // Steel crane hook bracket
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(midX - 10, sy - 8, 20, 8);
+        drawRealisticFloor(active.x, sy, active.w, active.h, active.palette, active.winSeed, false);
       }
 
-      // Sliced falling debris
+      // Sliced falling concrete pieces
       for (const d of debris) {
         const sy = worldToScreenY(d.y + d.h);
         ctx.save();
         ctx.translate(d.x + d.w / 2, sy + d.h / 2);
         ctx.rotate(d.angle);
-        drawBuildingBlock(-d.w / 2, -d.h / 2, d.w, d.h, d.hue, false);
+        drawRealisticFloor(-d.w / 2, -d.h / 2, d.w, d.h, d.palette, d.winSeed, false);
         ctx.restore();
       }
 
-      // Golden PERFECT shockwaves
+      // Light dust puffs curling out underneath dropped floors
+      for (const p of dustPuffs) {
+        const t = p.life / p.maxLife;
+        ctx.fillStyle = `rgba(232, 226, 216, ${(1 - t) * 0.58})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flying birds (5 per flock every 10 floors, none during 50..59!)
+      for (const b of birds) {
+        if (b.alive) drawBird(b, now);
+      }
+
+      // Feathers if a bird was crushed
+      for (const f of feathers) {
+        const alpha = 1 - f.life / f.maxLife;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 7, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Perfect shockwaves
       for (const sw of shockwaves) {
         const t = sw.life / sw.maxLife;
         const sy = worldToScreenY(sw.y);
-        const expand = t * 34;
+        const expand = t * 32;
         ctx.strokeStyle = `rgba(255, 210, 63, ${1 - t})`;
         ctx.lineWidth = 4 * (1 - t);
-        ctx.beginPath();
-        ctx.roundRect(
+        ctx.strokeRect(
           sw.x - sw.w / 2 - expand,
-          sy - sw.h / 2 - expand * 0.4,
+          sy - sw.h / 2 - expand * 0.35,
           sw.w + expand * 2,
-          sw.h + expand * 0.8,
-          12
+          sw.h + expand * 0.7
         );
+      }
+
+      // Slanted rain streaks during Floor 50–59 Storm!
+      if (rainDrops.length > 0) {
+        ctx.strokeStyle = `rgba(191, 219, 254, ${0.55 * stormAlpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const rd of rainDrops) {
+          ctx.moveTo(rd.x, rd.y);
+          ctx.lineTo(rd.x - 4, rd.y + rd.len);
+        }
         ctx.stroke();
       }
 
-      // Sparkle particles
-      for (const p of particles) {
-        const alpha = 1 - p.life / p.maxLife;
-        ctx.globalAlpha = Math.max(0, alpha);
-        ctx.fillStyle = p.color;
+      // Mud splatters on screen glass (Floors 50–59 distraction, washes off at Floor 60!)
+      for (const m of mudSplats) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, m.alpha);
+        ctx.fillStyle = "#5c3a21";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
-      }
-      ctx.globalAlpha = 1;
 
-      // Floating "PERFECT!" messages
+        // Dripping mud trail
+        ctx.beginPath();
+        ctx.roundRect(m.x - 6, m.y, 12, m.r + m.drip, 6);
+        ctx.fill();
+
+        for (const b of m.blobs) {
+          ctx.beginPath();
+          ctx.arc(m.x + b.dx, m.y + b.dy, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle wet mud highlight
+        ctx.fillStyle = "rgba(130, 88, 54, 0.55)";
+        ctx.beginPath();
+        ctx.arc(m.x - m.r * 0.28, m.y - m.r * 0.25, m.r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating messages
       ctx.textAlign = "center";
       for (const f of floaters) {
         const alpha = 1 - f.life / f.maxLife;
         ctx.globalAlpha = Math.max(0, alpha);
         ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillStyle = "#ffd23f";
+        ctx.fillStyle = f.color || "#ffd23f";
         ctx.fillText(f.text, f.x, f.y);
       }
       ctx.globalAlpha = 1;
     }
 
     // =========================================================================
-    // UI BUTTONS
+    // UI HANDLERS
     // =========================================================================
-    document.getElementById("langBtn").addEventListener("click", () => {
-      lang = lang === "en" ? "ar" : "en";
-      localStorage.setItem("bloop_tower_lang", lang);
-      applyLang();
-      updateHud();
-    });
-
     document.getElementById("soundBtn").addEventListener("click", () => {
       soundOn = !soundOn;
       localStorage.setItem("bloop_tower_sound", soundOn ? "1" : "0");
-      applyLang();
+      updateHud();
     });
 
     document.getElementById("playBtn").addEventListener("click", () => {
@@ -1088,8 +1497,9 @@
     });
 
     function shareNow(withScore) {
-      const t = I18N[lang];
-      const msg = withScore ? t.shareText(floorCount) : t.inviteText;
+      const msg = withScore
+        ? `I built a ${floorCount}-floor skyscraper in Bloop Tower 🏗️ Can you survive the Floor 50 Storm?`
+        : "Build the tallest skyscraper in Bloop Tower 🏗️ Play right inside Telegram!";
       const url = `https://t.me/share/url?url=${encodeURIComponent(CONFIG.BOT_APP_URL)}&text=${encodeURIComponent(msg)}`;
       openTgLink(url);
     }
@@ -1097,7 +1507,6 @@
     document.getElementById("startShareBtn").addEventListener("click", () => shareNow(false));
     document.getElementById("overShareBtn").addEventListener("click", () => shareNow(true));
 
-    applyLang();
     resetTower();
     requestAnimationFrame(loop);
   </script>
