@@ -41,7 +41,7 @@
       gap: 14px;
       z-index: 9999;
       background: linear-gradient(135deg, #FFD9EC, #D6ECFF, #FFF1C9);
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
     .bloop-orb {
       width: 72px;
@@ -50,7 +50,7 @@
       background: radial-gradient(circle at 30% 30%, #FFFFFF, #7AD7FF 55%, #FF9AD5 100%);
       border: 3px solid rgba(255,255,255,0.9);
       box-shadow: 0 10px 24px rgba(74, 44, 109, 0.18);
-      animation: bloopBounce 0.9s ease-in-out infinite alternate;
+      animation: bloopBounce 0.85s ease-in-out infinite alternate;
     }
     .bloop-title {
       font-size: 28px;
@@ -76,7 +76,7 @@
     <div class="bloop-sub">Loading...</div>
   </div>
 
-  <!-- Non-blocking Telegram Mini App SDK (never hangs page load if telegram.org is slow/blocked) -->
+  <!-- Non-blocking Telegram WebApp + Adsgram Rewarded Video JS bridge -->
   <script>
     function initTelegramWebApp() {
       try {
@@ -93,16 +93,67 @@
         }
       } catch (e) {}
     }
+
+    window.bloopIsTelegram = function () {
+      try {
+        return !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+      } catch (e) {
+        return false;
+      }
+    };
+
+    window.bloopTriggerHaptic = function (style) {
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+          window.Telegram.WebApp.HapticFeedback.impactOccurred(style || 'light');
+        }
+      } catch (e) {}
+    };
+
+    window.bloopShareToTelegram = function (text, url) {
+      try {
+        var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+          window.Telegram.WebApp.openTelegramLink(shareUrl);
+          return true;
+        }
+        window.open(shareUrl, '_blank');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    window.bloopShowAdsgramAd = function (blockId) {
+      return new Promise(function (resolve) {
+        try {
+          if (!blockId || !window.Adsgram) {
+            resolve(false);
+            return;
+          }
+          var controller = window.Adsgram.init({ blockId: String(blockId) });
+          controller.show().then(function () {
+            resolve(true);
+          }).catch(function () {
+            resolve(false);
+          });
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    };
+
     window.addEventListener('flutter-first-frame', function () {
       var loader = document.getElementById('bloop-loader');
       if (loader) {
         loader.style.opacity = '0';
-        setTimeout(function () { loader.remove(); }, 260);
+        setTimeout(function () { loader.remove(); }, 220);
       }
       initTelegramWebApp();
     });
   </script>
   <script src="https://telegram.org/js/telegram-web-app.js" async onload="initTelegramWebApp()"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
