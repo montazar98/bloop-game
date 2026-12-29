@@ -298,14 +298,54 @@
   <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
   <script>
     // =========================================================================
-    // CONFIG — Put your Telegram Channel URL and Adsgram Block ID here
+    // CONFIG — Loaded live from config.json (edit directly on GitHub anytime!)
+    // Also supports Telegram startapp links: ?startapp=ch_ChannelUsername
     // =========================================================================
     const CONFIG = {
-      CHANNEL_URL: "https://t.me/sf_alkarar",         // Official Telegram Channel for Game Over gate
-      BOT_APP_URL: "https://t.me/BlooppopBot/BUBBLE", // Your Telegram Mini App link
-      ADSGRAM_BLOCK_ID: "",                           // Paste Adsgram Block ID (e.g. "12345") for rewarded revive ads
-      REQUIRE_CHANNEL_EVERY_LOSS: false               // false = unlock once subscribed; true = require every loss
+      CHANNEL_URL: "https://t.me/sf_alkarar",
+      BOT_APP_URL: "https://t.me/BlooppopBot/BUBBLE",
+      ADSGRAM_BLOCK_ID: "",
+      REQUIRE_CHANNEL_EVERY_LOSS: false
     };
+
+    function subStorageKey() {
+      return "bloop_tower_sub_" + CONFIG.CHANNEL_URL.toLowerCase();
+    }
+
+    function isChannelSubscribed() {
+      return localStorage.getItem(subStorageKey()) === "1";
+    }
+
+    function markChannelSubscribed() {
+      localStorage.setItem(subStorageKey(), "1");
+    }
+
+    async function loadRemoteConfig() {
+      try {
+        // 1. Check optional Telegram start_param (e.g. startapp=ch_NewChannel)
+        const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || "";
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryCh = urlParams.get("channel") || (startParam.startsWith("ch_") ? startParam.slice(3) : "");
+        if (queryCh && /^[A-Za-z0-9_]{3,64}$/.test(queryCh)) {
+          CONFIG.CHANNEL_URL = "https://t.me/" + queryCh;
+          return;
+        }
+        // 2. Fetch live config.json with cache-buster so edits apply immediately
+        const res = await fetch("config.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.channelUrl === "string" && data.channelUrl.trim().startsWith("https://t.me/")) {
+          CONFIG.CHANNEL_URL = data.channelUrl.trim();
+        }
+        if (typeof data.adsgramBlockId === "string") {
+          CONFIG.ADSGRAM_BLOCK_ID = data.adsgramBlockId.trim();
+        }
+        if (typeof data.requireEveryLoss === "boolean") {
+          CONFIG.REQUIRE_CHANNEL_EVERY_LOSS = data.requireEveryLoss;
+        }
+      } catch (_) {}
+    }
+    loadRemoteConfig();
 
     // =========================================================================
     // TELEGRAM MINI APP INITIALIZATION (locks vertical swipe!)
@@ -407,7 +447,6 @@
     let lang = localStorage.getItem("bloop_tower_lang") || "ar";
     let soundOn = localStorage.getItem("bloop_tower_sound") !== "0";
     let bestScore = parseInt(localStorage.getItem("bloop_tower_best") || "0", 10) || 0;
-    let isSubscribed = localStorage.getItem("bloop_tower_sub") === "1";
 
     function getRank(floors) {
       const list = I18N[lang].ranks;
@@ -743,7 +782,7 @@
       document.getElementById("rankBadge").textContent = getRank(floorCount);
       document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
 
-      const mustGate = CONFIG.REQUIRE_CHANNEL_EVERY_LOSS || !isSubscribed;
+      const mustGate = CONFIG.REQUIRE_CHANNEL_EVERY_LOSS || !isChannelSubscribed();
       document.getElementById("channelGateBox").classList.toggle("hidden", !mustGate);
       document.getElementById("verifySubBtn").classList.add("hidden");
       document.getElementById("unlockedBox").classList.toggle("hidden", mustGate);
@@ -1021,8 +1060,7 @@
     });
 
     document.getElementById("verifySubBtn").addEventListener("click", () => {
-      isSubscribed = true;
-      localStorage.setItem("bloop_tower_sub", "1");
+      markChannelSubscribed();
       haptic("success");
       document.getElementById("gameOverOverlay").classList.add("hidden");
       resetTower();
