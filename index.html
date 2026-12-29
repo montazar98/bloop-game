@@ -1,25 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <base href="/bloop-game/">
-
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="description" content="Bloop: Bubble Pop — Cute, calming & exciting bubble popping game.">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Bloop">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Bloop: Bubble Pop</title>
-  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bloop Tower 🏗️</title>
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -27,133 +18,1050 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      touch-action: none;
-      background: linear-gradient(135deg, #FFD9EC, #D6ECFF, #FFF1C9);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+      background: #1a1238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #fff;
     }
-    #bloop-loader {
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* HUD */
+    .hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill:active { transform: scale(0.94); }
+
+    .score-box {
+      position: fixed;
+      top: max(56px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .score-val {
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    .floor-sub {
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0.9;
+      margin-top: 2px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .combo-tag {
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffd23f;
+      text-shadow: 0 2px 12px rgba(255, 136, 0, 0.9);
+      min-height: 22px;
+    }
+
+    /* Overlay cards */
+    .overlay {
       position: fixed;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      z-index: 9999;
-      background: linear-gradient(135deg, #FFD9EC, #D6ECFF, #FFF1C9);
-      transition: opacity 0.2s ease;
+      padding: 20px;
+      background: rgba(14, 10, 34, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 20;
     }
-    .bloop-orb {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #FFFFFF, #7AD7FF 55%, #FF9AD5 100%);
-      border: 3px solid rgba(255,255,255,0.9);
-      box-shadow: 0 10px 24px rgba(74, 44, 109, 0.18);
-      animation: bloopBounce 0.85s ease-in-out infinite alternate;
+    .overlay.hidden { display: none; }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, #281c58, #1a123d);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .bloop-title {
-      font-size: 28px;
-      font-weight: 800;
-      color: #4A2C6D;
-      letter-spacing: 0.5px;
+    .card.rtl { direction: rtl; }
+    .badge-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #ffd23f, #ff8cc0, #4cc9f0);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 26px rgba(255, 210, 63, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
     }
-    .bloop-sub {
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffd23f, #ff8cc0, #7ae5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .desc {
+      margin: 0 0 18px;
       font-size: 14px;
-      color: #4A2C6D;
-      opacity: 0.78;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
     }
-    @keyframes bloopBounce {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-12px) scale(1.06); }
+    .rank-badge {
+      display: inline-block;
+      background: rgba(255, 210, 63, 0.18);
+      border: 1.5px solid rgba(255, 210, 63, 0.65);
+      color: #ffd23f;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
     }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 10px 8px;
+    }
+    .stat-label { font-size: 12px; opacity: 0.78; }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffd23f;
+      margin-top: 2px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: translateY(3px) scale(0.98); }
+    .btn-primary {
+      background: #ffd23f;
+      color: #2b1847;
+      box-shadow: 0 5px 0 #d99b00;
+    }
+    .btn-channel {
+      background: linear-gradient(90deg, #00a8ff, #0088cc);
+      color: #fff;
+      box-shadow: 0 5px 0 #006699;
+    }
+    .btn-verify {
+      background: linear-gradient(90deg, #2ecc71, #1abc9c);
+      color: #0b2b1a;
+      box-shadow: 0 5px 0 #168a6a;
+    }
+    .btn-ad {
+      background: linear-gradient(90deg, #ff7b00, #ff5c8a);
+      color: #fff;
+      box-shadow: 0 5px 0 #b8325a;
+    }
+    .btn-share {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+    .gate-note {
+      font-size: 13px;
+      color: #ffd23f;
+      margin: 4px 0 6px;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="bloop-loader">
-    <div class="bloop-orb"></div>
-    <div class="bloop-title">Bloop</div>
-    <div class="bloop-sub">Loading...</div>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill" id="bestPill">🏆 0</div>
+    </div>
+    <div class="hud-group">
+      <button class="pill" id="langBtn" type="button">العربية</button>
+      <button class="pill" id="soundBtn" type="button">🔊</button>
+    </div>
   </div>
 
-  <!-- Non-blocking Telegram WebApp + Adsgram Rewarded Video JS bridge -->
+  <div class="score-box" id="scoreBox" style="display:none;">
+    <div class="score-val" id="scoreVal">0</div>
+    <div class="floor-sub" id="floorSub">Floors</div>
+    <div class="combo-tag" id="comboTag"></div>
+  </div>
+
+  <!-- START OVERLAY -->
+  <div class="overlay" id="startOverlay">
+    <div class="card" id="startCard">
+      <div class="badge-icon">🏗️</div>
+      <h1 id="titleTxt">Bloop Tower</h1>
+      <p class="desc" id="startDesc">
+        Tap at the right moment to stack floors and build the tallest skyscraper to outer space! 3 Perfect drops widen your tower!
+      </p>
+      <button class="btn btn-primary" id="playBtn" type="button">▶ Start Building</button>
+      <button class="btn btn-share" id="startShareBtn" type="button">🚀 Challenge Friends</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER + CHANNEL SUBSCRIBE GATE OVERLAY -->
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="card" id="overCard">
+      <h1 id="overTitle">Tower Complete!</h1>
+      <div class="rank-badge" id="rankBadge">🏠 Cozy Home</div>
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-label" id="scoreLbl">Floors</div>
+          <div class="stat-num" id="finalScore">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="bestLbl">Best</div>
+          <div class="stat-num" id="finalBest">0</div>
+        </div>
+      </div>
+
+      <!-- Subscribe to Channel Gate (required on Game Over) -->
+      <div id="channelGateBox">
+        <div class="gate-note" id="gateNote">📢 Subscribe to our Telegram channel to continue!</div>
+        <button class="btn btn-channel" id="subscribeBtn" type="button">📢 Subscribe to Channel</button>
+        <button class="btn btn-verify hidden" id="verifySubBtn" type="button">✓ I Subscribed — Continue!</button>
+      </div>
+
+      <!-- Unlocked Replay + Optional Rewarded Ad Revive -->
+      <div id="unlockedBox" class="hidden">
+        <button class="btn btn-ad hidden" id="adReviveBtn" type="button">🎬 Watch Ad: Keep Building 🏗️</button>
+        <button class="btn btn-primary" id="retryBtn" type="button">🔄 Build Again</button>
+      </div>
+
+      <button class="btn btn-share" id="overShareBtn" type="button">🚀 Share Tower in Telegram</button>
+    </div>
+  </div>
+
+  <!-- Non-blocking Telegram & Adsgram SDKs -->
+  <script src="https://telegram.org/js/telegram-web-app.js" async onload="initTG()"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
   <script>
-    function initTelegramWebApp() {
+    // =========================================================================
+    // CONFIG — Put your Telegram Channel URL and Adsgram Block ID here
+    // =========================================================================
+    const CONFIG = {
+      CHANNEL_URL: "https://t.me/sf_alkarar",         // Official Telegram Channel for Game Over gate
+      BOT_APP_URL: "https://t.me/BlooppopBot/BUBBLE", // Your Telegram Mini App link
+      ADSGRAM_BLOCK_ID: "",                           // Paste Adsgram Block ID (e.g. "12345") for rewarded revive ads
+      REQUIRE_CHANNEL_EVERY_LOSS: false               // false = unlock once subscribed; true = require every loss
+    };
+
+    // =========================================================================
+    // TELEGRAM MINI APP INITIALIZATION (locks vertical swipe!)
+    // =========================================================================
+    function initTG() {
       try {
         if (window.Telegram && window.Telegram.WebApp) {
-          var tg = window.Telegram.WebApp;
+          const tg = window.Telegram.WebApp;
           tg.ready();
           tg.expand();
-          if (typeof tg.disableVerticalSwipes === 'function') {
-            tg.disableVerticalSwipes();
-          }
-          if (typeof tg.setHeaderColor === 'function') {
-            tg.setHeaderColor('#FFD9EC');
-          }
+          if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#1a1238");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#1a1238");
         }
-      } catch (e) {}
+      } catch (_) {}
+    }
+    initTG();
+
+    function haptic(type) {
+      try {
+        const hf = window.Telegram?.WebApp?.HapticFeedback;
+        if (!hf) return;
+        if (type === "error") hf.notificationOccurred("error");
+        else if (type === "success") hf.notificationOccurred("success");
+        else hf.impactOccurred(type || "light");
+      } catch (_) {}
     }
 
-    window.bloopIsTelegram = function () {
+    function openTgLink(url) {
       try {
-        return !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
-      } catch (e) {
-        return false;
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(url);
+          return;
+        }
+      } catch (_) {}
+      window.open(url, "_blank");
+    }
+
+    // =========================================================================
+    // BILINGUAL TEXTS (EN + AR)
+    // =========================================================================
+    const I18N = {
+      en: {
+        langBtn: "العربية",
+        title: "Bloop Tower",
+        startDesc: "Easy & addictive! Tap anywhere to stack glowing skyscraper floors to outer space. 3 Perfect taps make your tower wider!",
+        play: "▶ Start Building",
+        challengeFriends: "🚀 Challenge Friends",
+        overTitle: "Tower Complete!",
+        floors: "Floors",
+        bestLbl: "Best",
+        gateNote: "📢 Subscribe to our Telegram channel to continue!",
+        subscribeBtn: "📢 Subscribe to Channel",
+        verifyBtn: "✓ I Subscribed — Continue!",
+        adRevive: "🎬 Watch Ad: Keep Building 🏗️",
+        retry: "🔄 Build Again",
+        shareTower: "🚀 Share Tower in Telegram",
+        perfect: (c) => c >= 3 ? `✨ PERFECT x${c}! +WIDER!` : `✨ PERFECT x${c}!`,
+        ranks: [
+          [0,  "🏠 Cozy Home"],
+          [10, "🏢 City Tower"],
+          [20, "🏙️ Skyscraper"],
+          [35, "☁️ Above the Clouds"],
+          [55, "🚀 Space Tower"],
+          [80, "👑 Legend Architect"]
+        ],
+        shareText: (s) => `I built a ${s}-floor skyscraper in Bloop Tower 🏗️ Can you build higher?`,
+        inviteText: "Build the tallest skyscraper in Bloop Tower 🏗️ Play right inside Telegram!"
+      },
+      ar: {
+        langBtn: "English",
+        title: "برج بلوب 🏗️",
+        startDesc: "سهلة ومحفّزة! انقر في أي مكان لتثبيت طوابق العمارة والوصول إلى الفضاء. 3 تطابقات مثالية متتالية توسّع الطابق!",
+        play: "▶ ابدأ البناء",
+        challengeFriends: "🚀 تحدَّ أصدقاءك",
+        overTitle: "اكتمل البرج!",
+        floors: "طابق",
+        bestLbl: "أعلى برج",
+        gateNote: "📢 اشترك في قناتنا على تيليكرام للاستمرار في البناء!",
+        subscribeBtn: "📢 الاشتراك في القناة",
+        verifyBtn: "✓ اشتركت — متابعة البناء!",
+        adRevive: "🎬 شاهد إعلاناً وأكمل البرج 🏗️",
+        retry: "🔄 ابنِ عمارة جديدة",
+        shareTower: "🚀 شارك ارتفاع برجك في تيليكرام",
+        perfect: (c) => c >= 3 ? `✨ مثالي x${c}! +توسيع الطابق!` : `✨ مثالي x${c}!`,
+        ranks: [
+          [0,  "🏠 بيت لطيف"],
+          [10, "🏢 برج سكني"],
+          [20, "🏙️ ناطحة سحاب"],
+          [35, "☁️ فوق السحاب"],
+          [55, "🚀 برج فضائي"],
+          [80, "👑 أسطورة البناء"]
+        ],
+        shareText: (s) => `بنيت عمارة من ${s} طابقاً في برج بلوب 🏗️ هل تقدر تبني أعلى مني؟`,
+        inviteText: "ابنِ أعلى ناطحة سحاب في برج بلوب 🏗️ العب مباشرة داخل تيليكرام!"
       }
     };
 
-    window.bloopTriggerHaptic = function (style) {
-      try {
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-          window.Telegram.WebApp.HapticFeedback.impactOccurred(style || 'light');
-        }
-      } catch (e) {}
-    };
+    let lang = localStorage.getItem("bloop_tower_lang") || "ar";
+    let soundOn = localStorage.getItem("bloop_tower_sound") !== "0";
+    let bestScore = parseInt(localStorage.getItem("bloop_tower_best") || "0", 10) || 0;
+    let isSubscribed = localStorage.getItem("bloop_tower_sub") === "1";
 
-    window.bloopShareToTelegram = function (text, url) {
-      try {
-        var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
-        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-          window.Telegram.WebApp.openTelegramLink(shareUrl);
-          return true;
-        }
-        window.open(shareUrl, '_blank');
-        return true;
-      } catch (e) {
-        return false;
+    function getRank(floors) {
+      const list = I18N[lang].ranks;
+      let label = list[0][1];
+      for (const [minF, text] of list) {
+        if (floors >= minF) label = text;
       }
-    };
+      return label;
+    }
 
-    window.bloopShowAdsgramAd = function (blockId) {
-      return new Promise(function (resolve) {
-        try {
-          if (!blockId || !window.Adsgram) {
-            resolve(false);
-            return;
+    function applyLang() {
+      const t = I18N[lang];
+      const isAr = lang === "ar";
+      document.getElementById("startCard").classList.toggle("rtl", isAr);
+      document.getElementById("overCard").classList.toggle("rtl", isAr);
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("titleTxt").textContent = t.title;
+      document.getElementById("startDesc").textContent = t.startDesc;
+      document.getElementById("playBtn").textContent = t.play;
+      document.getElementById("startShareBtn").textContent = t.challengeFriends;
+      document.getElementById("overTitle").textContent = t.overTitle;
+      document.getElementById("floorSub").textContent = t.floors;
+      document.getElementById("scoreLbl").textContent = t.floors;
+      document.getElementById("bestLbl").textContent = t.bestLbl;
+      document.getElementById("gateNote").textContent = t.gateNote;
+      document.getElementById("subscribeBtn").textContent = t.subscribeBtn;
+      document.getElementById("verifySubBtn").textContent = t.verifyBtn;
+      document.getElementById("adReviveBtn").textContent = t.adRevive;
+      document.getElementById("retryBtn").textContent = t.retry;
+      document.getElementById("overShareBtn").textContent = t.shareTower;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+      document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
+    }
+
+    // =========================================================================
+    // ZERO-LATENCY PENTATONIC WEB AUDIO API
+    // =========================================================================
+    let audioCtx = null;
+    const PENTATONIC = [0, 2, 4, 7, 9];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playPlaceSound(isPerfect, streak) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const idx = isPerfect ? streak : 0;
+      const semi = PENTATONIC[idx % 5];
+      const oct = Math.floor((idx % 15) / 5);
+      const freq = (isPerfect ? 392 : 260) * Math.pow(2, (oct * 12 + semi) / 12);
+      osc.type = isPerfect ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * (isPerfect ? 1.18 : 0.88), now + 0.14);
+      gain.gain.setValueAtTime(isPerfect ? 0.22 : 0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+    }
+
+    function playMissSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.26);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.29);
+    }
+
+    // =========================================================================
+    // BLOOP TOWER GAME ENGINE (60-120 FPS Pure Canvas2D)
+    // =========================================================================
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    let cw = 360, ch = 640, dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const FLOOR_H = 38;
+    const BASE_W_RATIO = 0.56;
+    const PERFECT_TOLERANCE = 11; // Forgiving magnet snap so it feels fun & motivating!
+
+    let state = "menu"; // "menu" | "playing" | "gameover"
+    let floors = [];    // { x, y, w, h, hue }  (world y grows UPWARD from 0)
+    let active = null;  // moving floor: { x, y, w, h, hue, vx }
+    let debris = [];    // falling sliced pieces
+    let particles = [];
+    let shockwaves = [];
+    let floaters = [];
+
+    let floorCount = 0;
+    let perfectStreak = 0;
+    let cameraY = 0;
+    let targetCameraY = 0;
+    let usedAdRevive = false;
+    let baseHue = 195;
+
+    const bgClouds = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random(),
+      y: 260 + i * 240,
+      w: 70 + Math.random() * 90,
+      spd: 6 + Math.random() * 10
+    }));
+    const bgStars = Array.from({ length: 55 }, () => ({
+      x: Math.random(),
+      y: 650 + Math.random() * 3500,
+      r: 1 + Math.random() * 2.2
+    }));
+
+    function baseWidth() {
+      return Math.min(230, cw * BASE_W_RATIO);
+    }
+
+    function worldToScreenY(wy) {
+      return ch * 0.78 - (wy - cameraY);
+    }
+
+    function floorSpeed(n) {
+      // Easy & welcoming start, smooth exciting rise
+      return Math.min(460, 155 + n * 7.5);
+    }
+
+    function spawnNextActive() {
+      const top = floors[floors.length - 1];
+      const n = floors.length;
+      const spd = floorSpeed(n);
+      const fromLeft = n % 2 === 1;
+      const travelMargin = Math.min(130, cw * 0.32);
+      const startX = fromLeft ? -travelMargin : cw - top.w + travelMargin;
+      active = {
+        x: startX,
+        y: top.y + FLOOR_H,
+        w: top.w,
+        h: FLOOR_H,
+        hue: (baseHue + n * 14) % 360,
+        vx: fromLeft ? spd : -spd
+      };
+      targetCameraY = Math.max(0, (n - 4) * FLOOR_H);
+    }
+
+    function resetTower() {
+      baseHue = Math.floor(Math.random() * 360);
+      const bw = baseWidth();
+      floors = [{
+        x: (cw - bw) / 2,
+        y: 0,
+        w: bw,
+        h: FLOOR_H,
+        hue: baseHue
+      }];
+      debris = [];
+      particles = [];
+      shockwaves = [];
+      floaters = [];
+      floorCount = 0;
+      perfectStreak = 0;
+      cameraY = 0;
+      targetCameraY = 0;
+      usedAdRevive = false;
+      spawnNextActive();
+      updateHud();
+    }
+
+    function reviveTower() {
+      // Restore a comfortable wide floor right on top of the current skyscraper!
+      const top = floors[floors.length - 1];
+      const restoredW = Math.min(baseWidth(), Math.max(top.w, baseWidth() * 0.75));
+      top.x = top.x + (top.w - restoredW) / 2;
+      top.w = restoredW;
+      perfectStreak = 0;
+      spawnNextActive();
+      state = "playing";
+      updateHud();
+    }
+
+    function spawnBurst(cx, cy, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 70 + Math.random() * 190;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 70,
+          r: 3 + Math.random() * 4,
+          life: 0,
+          maxLife: 0.42 + Math.random() * 0.2,
+          color
+        });
+      }
+    }
+
+    function updateHud() {
+      document.getElementById("scoreVal").textContent = floorCount;
+      document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
+      const tag = document.getElementById("comboTag");
+      if (perfectStreak >= 1) {
+        tag.textContent = I18N[lang].perfect(perfectStreak);
+      } else {
+        tag.textContent = floorCount > 0 ? getRank(floorCount) : "";
+      }
+    }
+
+    function dropFloor() {
+      if (state !== "playing" || !active) return;
+      const top = floors[floors.length - 1];
+      const diff = active.x - top.x;
+
+      // Completely missed?
+      if (Math.abs(diff) >= active.w) {
+        debris.push({
+          x: active.x,
+          y: active.y,
+          w: active.w,
+          h: active.h,
+          hue: active.hue,
+          vx: active.vx * 0.35,
+          vy: -40,
+          angle: 0,
+          spin: diff > 0 ? 2.4 : -2.4
+        });
+        active = null;
+        triggerGameOver();
+        return;
+      }
+
+      const sy = worldToScreenY(active.y);
+
+      // Generous PERFECT snap!
+      if (Math.abs(diff) <= PERFECT_TOLERANCE) {
+        perfectStreak++;
+        let newW = top.w;
+        let newX = top.x;
+        // Motivating reward: 3 perfects in a row expands the floor wider!
+        if (perfectStreak >= 3) {
+          const maxW = baseWidth();
+          if (newW < maxW) {
+            const grow = Math.min(18, maxW - newW);
+            newW += grow;
+            newX -= grow / 2;
           }
-          var controller = window.Adsgram.init({ blockId: String(blockId) });
-          controller.show().then(function () {
-            resolve(true);
-          }).catch(function () {
-            resolve(false);
-          });
-        } catch (e) {
-          resolve(false);
         }
-      });
-    };
+        floors.push({ x: newX, y: active.y, w: newW, h: active.h, hue: active.hue });
+        floorCount++;
+        playPlaceSound(true, perfectStreak);
+        haptic("success");
+        shockwaves.push({ x: newX + newW / 2, y: active.y + FLOOR_H / 2, w: newW, h: FLOOR_H, life: 0, maxLife: 0.38 });
+        spawnBurst(newX + newW / 2, sy - FLOOR_H / 2, "#ffd23f", 16);
+        floaters.push({
+          text: I18N[lang].perfect(perfectStreak),
+          x: newX + newW / 2,
+          y: sy - FLOOR_H - 12,
+          life: 0,
+          maxLife: 0.85
+        });
+      } else {
+        // Slice overhang cleanly with gravity physics
+        perfectStreak = 0;
+        const overlapX = Math.max(active.x, top.x);
+        const overlapW = active.w - Math.abs(diff);
+        floors.push({ x: overlapX, y: active.y, w: overlapW, h: active.h, hue: active.hue });
+        floorCount++;
 
-    window.addEventListener('flutter-first-frame', function () {
-      var loader = document.getElementById('bloop-loader');
-      if (loader) {
-        loader.style.opacity = '0';
-        setTimeout(function () { loader.remove(); }, 220);
+        const cutX = diff > 0 ? overlapX + overlapW : active.x;
+        const cutW = Math.abs(diff);
+        debris.push({
+          x: cutX,
+          y: active.y,
+          w: cutW,
+          h: active.h,
+          hue: active.hue,
+          vx: diff > 0 ? 75 : -75,
+          vy: 40,
+          angle: 0,
+          spin: diff > 0 ? 3.2 : -3.2
+        });
+
+        playPlaceSound(false, 0);
+        haptic("light");
+        spawnBurst(overlapX + overlapW / 2, sy - FLOOR_H / 2, `hsl(${active.hue}, 85%, 68%)`, 8);
       }
-      initTelegramWebApp();
+
+      if (floorCount > bestScore) {
+        bestScore = floorCount;
+        localStorage.setItem("bloop_tower_best", String(bestScore));
+      }
+
+      updateHud();
+      spawnNextActive();
+    }
+
+    function triggerGameOver() {
+      state = "gameover";
+      playMissSound();
+      haptic("error");
+
+      if (floorCount > bestScore) {
+        bestScore = floorCount;
+        localStorage.setItem("bloop_tower_best", String(bestScore));
+      }
+
+      document.getElementById("finalScore").textContent = floorCount;
+      document.getElementById("finalBest").textContent = bestScore;
+      document.getElementById("rankBadge").textContent = getRank(floorCount);
+      document.getElementById("bestPill").textContent = `🏆 ${bestScore}`;
+
+      const mustGate = CONFIG.REQUIRE_CHANNEL_EVERY_LOSS || !isSubscribed;
+      document.getElementById("channelGateBox").classList.toggle("hidden", !mustGate);
+      document.getElementById("verifySubBtn").classList.add("hidden");
+      document.getElementById("unlockedBox").classList.toggle("hidden", mustGate);
+
+      const showAd = !usedAdRevive && floorCount >= 3 && CONFIG.ADSGRAM_BLOCK_ID.length > 0;
+      document.getElementById("adReviveBtn").classList.toggle("hidden", !showAd);
+
+      document.getElementById("gameOverOverlay").classList.remove("hidden");
+    }
+
+    // Pure tap-only input (zero swiping — Telegram sheet never moves!)
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (state === "playing") dropFloor();
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowDown") {
+        e.preventDefault();
+        if (state === "playing") dropFloor();
+      }
     });
+
+    // =========================================================================
+    // MAIN LOOP & RENDERING
+    // =========================================================================
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      cameraY += (targetCameraY - cameraY) * Math.min(1, dt * 6.5);
+
+      for (const c of bgClouds) {
+        c.x += (c.spd / cw) * dt;
+        if (c.x > 1.25) c.x = -0.25;
+      }
+
+      if (state === "playing" && active) {
+        active.x += active.vx * dt;
+        const limitLeft = 10;
+        const limitRight = cw - active.w - 10;
+        if (active.x <= limitLeft && active.vx < 0) {
+          active.x = limitLeft;
+          active.vx = -active.vx;
+        } else if (active.x >= limitRight && active.vx > 0) {
+          active.x = limitRight;
+          active.vx = -active.vx;
+        }
+      }
+
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.vy -= 1250 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.angle += d.spin * dt;
+        if (worldToScreenY(d.y) > ch + 160) debris.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+        p.vy += 580 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        shockwaves[i].life += dt;
+        if (shockwaves[i].life >= shockwaves[i].maxLife) shockwaves.splice(i, 1);
+      }
+
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i];
+        f.life += dt;
+        f.y -= 42 * dt;
+        if (f.life >= f.maxLife) floaters.splice(i, 1);
+      }
+    }
+
+    function drawBuildingBlock(x, topScreenY, w, h, hue, isTopActive) {
+      // Main glossy skyscraper floor
+      const grad = ctx.createLinearGradient(x, topScreenY, x + w, topScreenY + h);
+      grad.addColorStop(0, `hsl(${hue}, 82%, 68%)`);
+      grad.addColorStop(1, `hsl(${(hue + 28) % 360}, 78%, 50%)`);
+      ctx.fillStyle = grad;
+
+      const rad = 8;
+      ctx.beginPath();
+      ctx.roundRect(x, topScreenY, w, h, rad);
+      ctx.fill();
+
+      // Top glossy rim highlight
+      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+      ctx.fillRect(x + 6, topScreenY + 2, Math.max(0, w - 12), 5);
+
+      // Cute glowing skyscraper windows!
+      if (w >= 26) {
+        const winW = 10, winH = 14, gap = 10;
+        const count = Math.max(1, Math.floor((w - 16) / (winW + gap)));
+        const totalW = count * winW + (count - 1) * gap;
+        const startX = x + (w - totalW) / 2;
+        const winY = topScreenY + (h - winH) / 2 + 2;
+        ctx.fillStyle = isTopActive ? "rgba(255, 255, 255, 0.92)" : "rgba(255, 245, 195, 0.88)";
+        for (let i = 0; i < count; i++) {
+          ctx.beginPath();
+          ctx.roundRect(startX + i * (winW + gap), winY, winW, winH, 3);
+          ctx.fill();
+        }
+      }
+
+      // Crisp outline
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x, topScreenY, w, h, rad);
+      ctx.stroke();
+    }
+
+    function render() {
+      // Dynamic sky transitions as skyscraper climbs higher!
+      // Pastel Sunset -> Twilight Purple -> Deep Space
+      const progress = Math.min(1, cameraY / 1600);
+      const topR = Math.round(70 * (1 - progress) + 12 * progress);
+      const topG = Math.round(135 * (1 - progress) + 10 * progress);
+      const topB = Math.round(230 * (1 - progress) + 46 * progress);
+
+      const botR = Math.round(255 * (1 - progress) + 34 * progress);
+      const botG = Math.round(190 * (1 - progress) + 24 * progress);
+      const botB = Math.round(220 * (1 - progress) + 88 * progress);
+
+      const sky = ctx.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, `rgb(${topR}, ${topG}, ${topB})`);
+      sky.addColorStop(1, `rgb(${botR}, ${botG}, ${botB})`);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Stars appear as you climb above the clouds!
+      if (progress > 0.15) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(progress - 0.15) * 0.95})`;
+        for (const s of bgStars) {
+          const sy = worldToScreenY(s.y);
+          if (sy < -10 || sy > ch + 10) continue;
+          ctx.beginPath();
+          ctx.arc(s.x * cw, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Soft floating clouds
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      for (const c of bgClouds) {
+        const sy = worldToScreenY(c.y);
+        if (sy < -60 || sy > ch + 60) continue;
+        ctx.beginPath();
+        ctx.roundRect(c.x * cw - c.w / 2, sy, c.w, 24, 12);
+        ctx.fill();
+      }
+
+      // Ground foundation pedestal
+      const groundScreenY = worldToScreenY(0);
+      if (groundScreenY < ch + 40) {
+        ctx.fillStyle = "#261a52";
+        ctx.fillRect(0, groundScreenY, cw, ch - groundScreenY + 40);
+        ctx.fillStyle = "#ffd23f";
+        ctx.fillRect(0, groundScreenY, cw, 4);
+      }
+
+      // Stacked skyscraper floors
+      for (let i = 0; i < floors.length; i++) {
+        const f = floors[i];
+        const sy = worldToScreenY(f.y + f.h);
+        if (sy > ch + 60 || sy + f.h < -60) continue;
+        drawBuildingBlock(f.x, sy, f.w, f.h, f.hue, false);
+      }
+
+      // Active gliding floor (with subtle crane cable above it!)
+      if (active) {
+        const sy = worldToScreenY(active.y + active.h);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(active.x + active.w / 2, 0);
+        ctx.lineTo(active.x + active.w / 2, sy);
+        ctx.stroke();
+        drawBuildingBlock(active.x, sy, active.w, active.h, active.hue, true);
+      }
+
+      // Sliced falling debris
+      for (const d of debris) {
+        const sy = worldToScreenY(d.y + d.h);
+        ctx.save();
+        ctx.translate(d.x + d.w / 2, sy + d.h / 2);
+        ctx.rotate(d.angle);
+        drawBuildingBlock(-d.w / 2, -d.h / 2, d.w, d.h, d.hue, false);
+        ctx.restore();
+      }
+
+      // Golden PERFECT shockwaves
+      for (const sw of shockwaves) {
+        const t = sw.life / sw.maxLife;
+        const sy = worldToScreenY(sw.y);
+        const expand = t * 34;
+        ctx.strokeStyle = `rgba(255, 210, 63, ${1 - t})`;
+        ctx.lineWidth = 4 * (1 - t);
+        ctx.beginPath();
+        ctx.roundRect(
+          sw.x - sw.w / 2 - expand,
+          sy - sw.h / 2 - expand * 0.4,
+          sw.w + expand * 2,
+          sw.h + expand * 0.8,
+          12
+        );
+        ctx.stroke();
+      }
+
+      // Sparkle particles
+      for (const p of particles) {
+        const alpha = 1 - p.life / p.maxLife;
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating "PERFECT!" messages
+      ctx.textAlign = "center";
+      for (const f of floaters) {
+        const alpha = 1 - f.life / f.maxLife;
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = "#ffd23f";
+        ctx.fillText(f.text, f.x, f.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // =========================================================================
+    // UI BUTTONS
+    // =========================================================================
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "ar" : "en";
+      localStorage.setItem("bloop_tower_lang", lang);
+      applyLang();
+      updateHud();
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem("bloop_tower_sound", soundOn ? "1" : "0");
+      applyLang();
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      ensureAudio();
+      document.getElementById("startOverlay").classList.add("hidden");
+      document.getElementById("scoreBox").style.display = "block";
+      resetTower();
+      state = "playing";
+    });
+
+    document.getElementById("subscribeBtn").addEventListener("click", () => {
+      haptic("medium");
+      openTgLink(CONFIG.CHANNEL_URL);
+      document.getElementById("verifySubBtn").classList.remove("hidden");
+    });
+
+    document.getElementById("verifySubBtn").addEventListener("click", () => {
+      isSubscribed = true;
+      localStorage.setItem("bloop_tower_sub", "1");
+      haptic("success");
+      document.getElementById("gameOverOverlay").classList.add("hidden");
+      resetTower();
+      state = "playing";
+    });
+
+    document.getElementById("retryBtn").addEventListener("click", () => {
+      ensureAudio();
+      document.getElementById("gameOverOverlay").classList.add("hidden");
+      resetTower();
+      state = "playing";
+    });
+
+    document.getElementById("adReviveBtn").addEventListener("click", () => {
+      if (!CONFIG.ADSGRAM_BLOCK_ID || !window.Adsgram) return;
+      try {
+        const ctrl = window.Adsgram.init({ blockId: String(CONFIG.ADSGRAM_BLOCK_ID) });
+        ctrl.show().then(() => {
+          usedAdRevive = true;
+          haptic("success");
+          document.getElementById("gameOverOverlay").classList.add("hidden");
+          reviveTower();
+        }).catch(() => {});
+      } catch (_) {}
+    });
+
+    function shareNow(withScore) {
+      const t = I18N[lang];
+      const msg = withScore ? t.shareText(floorCount) : t.inviteText;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(CONFIG.BOT_APP_URL)}&text=${encodeURIComponent(msg)}`;
+      openTgLink(url);
+    }
+
+    document.getElementById("startShareBtn").addEventListener("click", () => shareNow(false));
+    document.getElementById("overShareBtn").addEventListener("click", () => shareNow(true));
+
+    applyLang();
+    resetTower();
+    requestAnimationFrame(loop);
   </script>
-  <script src="https://telegram.org/js/telegram-web-app.js" async onload="initTelegramWebApp()"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
-  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
