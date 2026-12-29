@@ -8,9 +8,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Bloop: Bubble Pop — Cute, calming & exciting bubble popping game.">
 
-  <!-- Telegram Mini App SDK -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -32,12 +29,56 @@
       overscroll-behavior: none;
       touch-action: none;
       background: linear-gradient(135deg, #FFD9EC, #D6ECFF, #FFF1C9);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #bloop-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #FFD9EC, #D6ECFF, #FFF1C9);
+      transition: opacity 0.25s ease;
+    }
+    .bloop-orb {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFFFFF, #7AD7FF 55%, #FF9AD5 100%);
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: 0 10px 24px rgba(74, 44, 109, 0.18);
+      animation: bloopBounce 0.9s ease-in-out infinite alternate;
+    }
+    .bloop-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4A2C6D;
+      letter-spacing: 0.5px;
+    }
+    .bloop-sub {
+      font-size: 14px;
+      color: #4A2C6D;
+      opacity: 0.78;
+    }
+    @keyframes bloopBounce {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-12px) scale(1.06); }
     }
   </style>
 </head>
 <body>
+  <div id="bloop-loader">
+    <div class="bloop-orb"></div>
+    <div class="bloop-title">Bloop</div>
+    <div class="bloop-sub">Loading...</div>
+  </div>
+
+  <!-- Non-blocking Telegram Mini App SDK (never hangs page load if telegram.org is slow/blocked) -->
   <script>
-    (function () {
+    function initTelegramWebApp() {
       try {
         if (window.Telegram && window.Telegram.WebApp) {
           var tg = window.Telegram.WebApp;
@@ -51,8 +92,17 @@
           }
         }
       } catch (e) {}
-    })();
+    }
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('bloop-loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 260);
+      }
+      initTelegramWebApp();
+    });
   </script>
+  <script src="https://telegram.org/js/telegram-web-app.js" async onload="initTelegramWebApp()"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
